@@ -1,0 +1,39 @@
+name: Heiken Ashi Daily Scanner
+
+on:
+  schedule:
+    # 21:30 UTC = 5:30 PM EDT (UTC-4, summer) / 4:30 PM EST (UTC-5, winter)
+    # Market closes at 4 PM ET; this always fires after the daily candle is complete.
+    - cron: '30 21 * * 1-5'
+  workflow_dispatch:  # Allow manual runs from GitHub UI
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Heiken Ashi scanner
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python scanner.py
