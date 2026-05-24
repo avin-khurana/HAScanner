@@ -3,7 +3,7 @@
 Heiken Ashi Daily Scanner
 Scans top 30 S&P 500 stocks by market cap for a 2-candle HA reversal pattern:
 
-  Candle N-1 (yesterday): Doji  (body <= 10% of HA range)
+  Candle N-1 (yesterday): Doji  (body <= 20% of HA range, any color)
   Candle N   (today):     Open=High (bearish) OR Open=Low (bullish)
 
 Email is sent only when at least one stock matches the pattern.
@@ -30,7 +30,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 RECIPIENT_EMAIL = "avin.khurana18@gmail.com"
-DOJI_THRESHOLD = 0.10       # body <= 10% of HA candle range
+DOJI_THRESHOLD = 0.20       # body <= 20% of HA candle range
 NO_WICK_TOLERANCE = 0.001   # 0.1% of close price — tolerance for "no wick"
 
 # Curated pool of the largest S&P 500 components (~60 names).
@@ -313,7 +313,7 @@ def build_html_report(results: list[dict], scan_date: str) -> str:
   {signal_table}
   <div class="footer">
     Data: Yahoo Finance via yfinance &nbsp;|&nbsp;
-    Pattern: Doji (body &le; 10% of HA range) followed by Open=High or Open=Low &nbsp;|&nbsp;
+    Pattern: Doji (body &le; 20% of HA range) followed by Open=High or Open=Low &nbsp;|&nbsp;
     VWAP anchored from first trading day of {scan_date[:4]}
   </div>
 </div>
